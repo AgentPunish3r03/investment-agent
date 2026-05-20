@@ -222,6 +222,6 @@ MARKET_OPEN_TIME = "09:15"
 MARKET_CLOSE_TIME = "15:30"
 MARKET_TIMEZONE = "Asia/Kolkata"
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 AGENT_NAME = "Buffett-Munger Investment Agent"
 AGENT_TAGLINE = "Wisdom-Driven Investing for Indian Markets"
