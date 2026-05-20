@@ -41,6 +41,10 @@ try:
     from modules.knowledge_base import (INVESTMENT_TECHNIQUES, BEGINNER_PATHWAY,
                                         MUNGER_MENTAL_MODELS, summarize_all_techniques,
                                         get_beginner_techniques, get_top_picks)
+    from modules.auto_investor import AutoInvestor, InvestorProfile
+    from modules.chart_analyzer import ChartAnalyzer
+    from modules.derivatives_analyzer import DerivativesAnalyzer, OptionContract, OptionType
+    from modules.portfolio_optimizer import PortfolioOptimizer
     MODULES_OK = True
 except ImportError as e:
     print(f"\n⚠️  Module import error: {e}")
@@ -112,7 +116,9 @@ def loading(msg: str = "Fetching data", dots: int = 3):
 
 def main_menu(portfolio: 'PaperPortfolio', research: 'MarketResearch',
               ta: 'TechnicalAnalysis', fa: 'FundamentalAnalysis',
-              strategy: 'StrategyEngine', risk: 'RiskManager'):
+              strategy: 'StrategyEngine', risk: 'RiskManager',
+              auto_investor: 'AutoInvestor', charts: 'ChartAnalyzer',
+              derivatives: 'DerivativesAnalyzer', optimizer: 'PortfolioOptimizer'):
     """Main navigation menu."""
     while True:
         clear()
@@ -149,20 +155,32 @@ def main_menu(portfolio: 'PaperPortfolio', research: 'MarketResearch',
         menu_item("13", "🧠 Munger's Mental Models")
         menu_item("14", "🗓️  Beginner Roadmap (Month-by-Month)")
         print()
-        print("  ── PAPER TRADING ────────────────────────────────────")
-        menu_item("15", "💼 View My Portfolio")
-        menu_item("16", "💚 Buy Stock (Paper Trade)")
-        menu_item("17", "💔 Sell Stock (Paper Trade)")
-        menu_item("18", "📜 Trade History")
-        menu_item("19", "👀 Watchlist Management")
-        menu_item("20", "⚖️  Portfolio Risk Assessment")
-        menu_item("21", "🔄 Rebalancing Calculator")
+        print("  ── AUTO-INVEST ENGINE ───────────────────────────────")
+        menu_item("15", "🤖 Auto-Analyze a Stock (AI Recommendation)")
+        menu_item("16", "🚀 Auto-Invest Plan (Full Autopilot)")
+        menu_item("17", "📊 Auto-Screen Top Stocks (Nifty 50)")
+        menu_item("18", "📈 SIP Simulation (Historical Backtest)")
         print()
-        print("  ── TOOLS ────────────────────────────────────────────")
-        menu_item("22", "🏦 Transaction Cost Calculator")
-        menu_item("23", "📝 Pre-Investment Risk Checklist")
-        menu_item("24", "💸 DCF Valuation Calculator")
-        menu_item("25", "🔄 Reset Paper Portfolio")
+        print("  ── ADVANCED TOOLS ───────────────────────────────────")
+        menu_item("19", "📊 Advanced Charts (Save to File)")
+        menu_item("20", "📐 Options & Futures Education")
+        menu_item("21", "⚡ Portfolio Optimizer (Sharpe, VaR, Frontier)")
+        menu_item("22", "🌡️  Market Regime Detector")
+        print()
+        print("  ── PAPER TRADING ────────────────────────────────────")
+        menu_item("23", "💼 View My Portfolio")
+        menu_item("24", "💚 Buy Stock (Paper Trade)")
+        menu_item("25", "💔 Sell Stock (Paper Trade)")
+        menu_item("26", "📜 Trade History")
+        menu_item("27", "👀 Watchlist Management")
+        menu_item("28", "⚖️  Portfolio Risk Assessment")
+        menu_item("29", "🔄 Rebalancing Calculator")
+        print()
+        print("  ── UTILITIES ────────────────────────────────────────")
+        menu_item("30", "🏦 Transaction Cost Calculator")
+        menu_item("31", "📝 Pre-Investment Risk Checklist")
+        menu_item("32", "💸 DCF Valuation Calculator")
+        menu_item("33", "🔄 Reset Paper Portfolio")
         print()
         menu_item("Q",  "🚪 Quit")
         print()
@@ -198,26 +216,42 @@ def main_menu(portfolio: 'PaperPortfolio', research: 'MarketResearch',
         elif choice == "14":
             menu_beginner_roadmap()
         elif choice == "15":
-            menu_view_portfolio(portfolio, research)
+            menu_auto_analyze(auto_investor, portfolio)
         elif choice == "16":
-            menu_buy(portfolio, research)
+            menu_auto_invest_plan(auto_investor, portfolio)
         elif choice == "17":
-            menu_sell(portfolio, research)
+            menu_auto_screen(auto_investor)
         elif choice == "18":
-            menu_trade_history(portfolio)
+            menu_sip_simulation(auto_investor)
         elif choice == "19":
-            menu_watchlist(portfolio)
+            menu_advanced_charts(charts, research, portfolio)
         elif choice == "20":
-            menu_risk_assessment(portfolio, risk)
+            menu_derivatives_education(derivatives)
         elif choice == "21":
-            menu_rebalancing(portfolio, strategy)
+            menu_portfolio_optimizer(optimizer, portfolio)
         elif choice == "22":
-            menu_transaction_costs(portfolio, risk)
+            menu_market_regime(auto_investor)
         elif choice == "23":
-            menu_pre_investment_checklist(risk)
+            menu_view_portfolio(portfolio, research)
         elif choice == "24":
-            menu_dcf_calculator(fa)
+            menu_buy(portfolio, research)
         elif choice == "25":
+            menu_sell(portfolio, research)
+        elif choice == "26":
+            menu_trade_history(portfolio)
+        elif choice == "27":
+            menu_watchlist(portfolio)
+        elif choice == "28":
+            menu_risk_assessment(portfolio, risk)
+        elif choice == "29":
+            menu_rebalancing(portfolio, strategy)
+        elif choice == "30":
+            menu_transaction_costs(portfolio, risk)
+        elif choice == "31":
+            menu_pre_investment_checklist(risk)
+        elif choice == "32":
+            menu_dcf_calculator(fa)
+        elif choice == "33":
             menu_reset_portfolio(portfolio)
         elif choice in ["Q", "QUIT", "EXIT"]:
             print(f"\n  👋 Remember Buffett's Rule: Never Lose Money.")
@@ -973,6 +1007,512 @@ def menu_reset_portfolio(portfolio: 'PaperPortfolio'):
 
 
 # ═══════════════════════════════════════════════════════════════════
+# AUTO-INVEST ENGINE HANDLERS
+# ═══════════════════════════════════════════════════════════════════
+
+def menu_auto_analyze(auto_investor: 'AutoInvestor', portfolio: 'PaperPortfolio'):
+    clear()
+    section_header("AI Stock Recommendation Engine", "🤖")
+    print("  The Buffett-Munger brain analyzes a stock and gives you a")
+    print("  BUY / HOLD / SELL signal with confidence score.\n")
+    print("  Scoring: 60% Fundamentals + 25% Risk + 15% Technical")
+
+    symbol = input_prompt("Stock symbol (e.g., TCS, RELIANCE): ").upper()
+    if not symbol:
+        return
+
+    loading(f"Running Buffett-Munger analysis on {symbol}")
+    try:
+        rec = auto_investor.analyze_stock(symbol)
+        auto_investor.print_stock_recommendation(rec)
+    except Exception as e:
+        print(f"\n  ❌ Analysis failed for {symbol}: {e}")
+    press_enter()
+
+
+def menu_auto_invest_plan(auto_investor: 'AutoInvestor', portfolio: 'PaperPortfolio'):
+    clear()
+    section_header("Automated Investment Plan", "🚀")
+    print("  Let the Buffett-Munger engine build your complete plan.")
+    print("  It will detect market regime, allocate capital, and suggest")
+    print("  ETF purchases + SIP schedule.\n")
+
+    try:
+        capital = float(input_prompt(f"Capital to deploy (₹, default {portfolio.cash:.0f}): ")
+                        or str(portfolio.cash))
+        monthly = float(input_prompt("Monthly SIP amount (₹, default 2000): ") or "2000")
+        risk = input_prompt("Risk tolerance (low/moderate/high, default low): ").lower() or "low"
+
+        profile_map = {"beginner": InvestorProfile.ABSOLUTE_BEGINNER,
+                       "intermediate": InvestorProfile.INTERMEDIATE,
+                       "advanced": InvestorProfile.ADVANCED}
+        level = input_prompt("Experience (beginner/intermediate/advanced): ").lower() or "beginner"
+        profile = profile_map.get(level, InvestorProfile.ABSOLUTE_BEGINNER)
+    except ValueError:
+        capital, monthly, risk, profile = portfolio.cash, 2000, "low", InvestorProfile.ABSOLUTE_BEGINNER
+
+    loading("Generating your Buffett-approved autopilot plan")
+    try:
+        plan = auto_investor.generate_auto_invest_plan(capital, monthly, risk, profile)
+        auto_investor.print_auto_invest_plan(plan)
+
+        print("\n  Would you like to execute the ETF buys? (Paper Trade)")
+        execute = input_prompt("Execute plan? (Y/N): ").upper()
+        if execute == "Y":
+            loading("Executing paper trades")
+            trades = auto_investor.auto_execute_etf_buys(plan)
+            print(f"\n  📊 EXECUTED {len([t for t in trades if t.get('success')])} TRADES:")
+            for t in trades:
+                if t.get('success'):
+                    print(f"  ✅ {t['symbol']}: {t['quantity']} units @ ₹{t['price']:,.2f}"
+                          f" = ₹{t['total']:,.2f}")
+                else:
+                    err = t.get('error', t.get('message', 'Unknown error'))
+                    print(f"  ❌ {t['symbol']}: {err}")
+            print(f"\n  Cash remaining: {CURRENCY_SYMBOL}{portfolio.cash:,.2f}")
+    except Exception as e:
+        print(f"\n  ❌ Plan generation failed: {e}")
+    press_enter()
+
+
+def menu_auto_screen(auto_investor: 'AutoInvestor'):
+    clear()
+    section_header("Auto-Screen: Top Nifty 50 Stocks", "📊")
+    print("  Screening stocks using Buffett-Munger composite scoring.")
+    print("  This may take a minute as it analyzes multiple stocks.\n")
+
+    try:
+        count = int(input_prompt("How many top picks? (default 5): ") or "5")
+    except ValueError:
+        count = 5
+
+    loading("Screening Nifty 50 — analyzing fundamentals, technicals, and risk")
+    try:
+        recommendations = auto_investor.auto_screen(top_n=count)
+        print(f"\n  🏆 TOP {len(recommendations)} BUFFETT-MUNGER PICKS:")
+        print(f"  {'─'*70}")
+        for i, rec in enumerate(recommendations, 1):
+            signal_emoji = {"STRONG_BUY": "🟢🟢", "BUY": "🟢", "HOLD": "🟡",
+                           "SELL": "🔴", "STRONG_SELL": "🔴🔴"}
+            emoji = signal_emoji.get(rec.signal.name, "⚪")
+            print(f"\n  #{i} {rec.name} ({rec.symbol})")
+            print(f"     Signal: {emoji} {rec.signal.name} | Confidence: {rec.confidence:.0f}%")
+            print(f"     Composite: {rec.composite_score:.0f}/100 "
+                  f"(F:{rec.fundamental_score:.0f} R:{rec.risk_score:.0f} T:{rec.technical_score:.0f})")
+            print(f"     Action: {rec.suggested_action}")
+    except Exception as e:
+        print(f"\n  ❌ Screening failed: {e}")
+    press_enter()
+
+
+def menu_sip_simulation(auto_investor: 'AutoInvestor'):
+    clear()
+    section_header("Historical SIP Simulation", "📈")
+    print("  Backtest a monthly SIP in NIFTYBEES using real historical data.")
+    print("  See how your money would have grown.\n")
+
+    try:
+        months = int(input_prompt("Simulation period in months (default 12): ") or "12")
+        amount = float(input_prompt("Monthly SIP amount (₹, default 2000): ") or "2000")
+    except ValueError:
+        months, amount = 12, 2000
+
+    loading(f"Simulating {months}-month SIP of ₹{amount:,.0f}/month")
+    try:
+        result = auto_investor.simulate_monthly_sip(months, amount)
+        auto_investor.print_sip_simulation(result)
+    except Exception as e:
+        print(f"\n  ❌ Simulation failed: {e}")
+    press_enter()
+
+
+def menu_market_regime(auto_investor: 'AutoInvestor'):
+    clear()
+    section_header("Market Regime Detector", "🌡️")
+    print("  Detects whether the market is in BULL, BEAR, or SIDEWAYS mode.")
+    print("  Uses SMA crossovers and recent returns on Nifty 50.\n")
+
+    loading("Analyzing market regime")
+    try:
+        regime = auto_investor._detect_market_regime()
+        regime_details = {
+            "BULL": ("🟢 BULLISH", "Market is trending UP. SMA20 > SMA50 and positive momentum.",
+                     "Stay invested. Good time for systematic equity deployment via SIP."),
+            "BEAR": ("🔴 BEARISH", "Market is trending DOWN. SMA20 < SMA50 and negative momentum.",
+                     "Increase cash reserves. Continue SIP but avoid lump-sum equity buys."),
+            "SIDEWAYS": ("🟡 SIDEWAYS", "Market is range-bound. No clear directional trend.",
+                         "Standard allocation. Good time for value hunting in individual stocks."),
+        }
+        label, desc, action = regime_details.get(regime, ("⚪ UNKNOWN", "Unable to determine", ""))
+
+        print(f"\n  {'═'*55}")
+        print(f"  CURRENT MARKET REGIME: {label}")
+        print(f"  {'═'*55}")
+        print(f"\n  📋 {desc}")
+        print(f"\n  💼 Buffett Action: {action}")
+        print(f"\n  📊 How this affects your Auto-Invest plan:")
+        if regime == "BULL":
+            print(f"  • Equity allocation: Standard or slightly increased")
+            print(f"  • Cash reserve: 15-20%")
+            print(f"  • SIP: Continue at full pace")
+        elif regime == "BEAR":
+            print(f"  • Equity allocation: Reduced by 10-15%")
+            print(f"  • Cash reserve: 30-35% (ammunition for bargains)")
+            print(f"  • SIP: Continue — you're buying at discounts!")
+            print(f"  • Buffett: 'Be greedy when others are fearful.'")
+        else:
+            print(f"  • Equity allocation: Standard")
+            print(f"  • Cash reserve: 20%")
+            print(f"  • SIP: Continue normally")
+            print(f"  • Look for individual value picks in this market")
+    except Exception as e:
+        print(f"\n  ❌ Could not detect market regime: {e}")
+    press_enter()
+
+
+# ═══════════════════════════════════════════════════════════════════
+# ADVANCED TOOLS HANDLERS
+# ═══════════════════════════════════════════════════════════════════
+
+def menu_advanced_charts(charts: 'ChartAnalyzer', research: 'MarketResearch',
+                          portfolio: 'PaperPortfolio'):
+    while True:
+        clear()
+        section_header("Advanced Charts", "📊")
+        print("  Generate professional charts saved to charts/ folder.\n")
+        menu_item("1", "📈 Full Technical Chart (Price + RSI + MACD + Volume)")
+        menu_item("2", "💹 Multi-Stock Comparison Chart")
+        menu_item("3", "💼 Portfolio Allocation Chart")
+        menu_item("4", "📊 SIP Growth Projection Chart")
+        menu_item("5", "🎯 Support & Resistance Chart")
+        menu_item("6", "🔗 Correlation Heatmap")
+        print()
+        menu_item("B", "⬅️  Back to Main Menu")
+
+        choice = input_prompt("Chart type: ").upper()
+
+        if choice == "1":
+            symbol = input_prompt("Stock symbol: ").upper()
+            if symbol:
+                loading(f"Generating full chart for {symbol}")
+                try:
+                    df = research.get_stock_data(symbol, "1y")
+                    if df is not None and len(df) > 50:
+                        path = charts.generate_full_chart(df, symbol)
+                        print(f"\n  ✅ Chart saved: {path}")
+                    else:
+                        print(f"  ❌ Insufficient data for {symbol}")
+                except Exception as e:
+                    print(f"  ❌ Chart failed: {e}")
+                press_enter()
+
+        elif choice == "2":
+            symbols_input = input_prompt("Symbols (comma-separated, e.g. TCS,INFY,WIPRO): ").upper()
+            symbols = [s.strip() for s in symbols_input.split(",") if s.strip()]
+            if len(symbols) >= 2:
+                loading("Generating comparison chart")
+                try:
+                    data = {}
+                    for sym in symbols:
+                        ns = sym if sym.endswith('.NS') else sym + '.NS'
+                        df = research.get_stock_data(sym, "1y")
+                        if df is not None and not df.empty:
+                            data[sym] = df
+                    if len(data) >= 2:
+                        path = charts.generate_comparison_chart(data)
+                        print(f"\n  ✅ Chart saved: {path}")
+                    else:
+                        print(f"  ❌ Could not fetch enough stock data")
+                except Exception as e:
+                    print(f"  ❌ Chart failed: {e}")
+            else:
+                print("  ⚠️  Need at least 2 symbols")
+            press_enter()
+
+        elif choice == "3":
+            if not portfolio.holdings:
+                print("\n  📭 No holdings. Add stocks to your portfolio first.")
+            else:
+                loading("Generating portfolio chart")
+                try:
+                    holdings = {sym: h['avg_price'] * h['quantity']
+                               for sym, h in portfolio.holdings.items()}
+                    holdings['CASH'] = portfolio.cash
+                    path = charts.generate_portfolio_chart(holdings)
+                    print(f"\n  ✅ Chart saved: {path}")
+                except Exception as e:
+                    print(f"  ❌ Chart failed: {e}")
+            press_enter()
+
+        elif choice == "4":
+            try:
+                amount = float(input_prompt("Monthly SIP (₹): ") or "2000")
+                years = int(input_prompt("Years: ") or "20")
+                rate = float(input_prompt("Expected return %: ") or "12")
+                sip_data = research.calculate_sip_projection(amount, rate, years, 10)
+                loading("Generating SIP chart")
+                path = charts.generate_sip_chart(sip_data)
+                print(f"\n  ✅ Chart saved: {path}")
+            except Exception as e:
+                print(f"  ❌ Chart failed: {e}")
+            press_enter()
+
+        elif choice == "5":
+            symbol = input_prompt("Stock symbol: ").upper()
+            if symbol:
+                loading(f"Generating S/R chart for {symbol}")
+                try:
+                    from modules.technical_analysis import TechnicalAnalysis
+                    ta_local = TechnicalAnalysis()
+                    df = research.get_stock_data(symbol, "1y")
+                    if df is not None and len(df) > 50:
+                        sr = ta_local.find_support_resistance(df)
+                        path = charts.generate_support_resistance_chart(
+                            df, symbol, sr['support_levels'], sr['resistance_levels'])
+                        print(f"\n  ✅ Chart saved: {path}")
+                    else:
+                        print(f"  ❌ Insufficient data for {symbol}")
+                except Exception as e:
+                    print(f"  ❌ Chart failed: {e}")
+            press_enter()
+
+        elif choice == "6":
+            symbols_input = input_prompt("Symbols (comma-separated, 3-8 stocks): ").upper()
+            symbols = [s.strip() for s in symbols_input.split(",") if s.strip()]
+            if len(symbols) >= 3:
+                loading("Calculating correlations")
+                try:
+                    corr = research.calculate_correlation(symbols, "1y")
+                    if corr is not None and not corr.empty:
+                        path = charts.generate_correlation_heatmap(corr)
+                        print(f"\n  ✅ Chart saved: {path}")
+                    else:
+                        print(f"  ❌ Could not calculate correlations")
+                except Exception as e:
+                    print(f"  ❌ Chart failed: {e}")
+            else:
+                print("  ⚠️  Need at least 3 symbols")
+            press_enter()
+
+        elif choice in ["B", ""]:
+            break
+
+
+def menu_derivatives_education(derivatives: 'DerivativesAnalyzer'):
+    while True:
+        clear()
+        section_header("Options & Futures Education", "📐")
+        print("  ⚠️  Buffett: 'Derivatives are weapons of mass destruction.'")
+        print("  This module is EDUCATIONAL ONLY. Do NOT trade derivatives")
+        print("  until you have 3+ years experience and ₹5L+ capital.\n")
+        menu_item("1", "📖 Learn Option Strategies")
+        menu_item("2", "🧮 Options Pricing Calculator (Black-Scholes)")
+        menu_item("3", "📊 Greeks Calculator")
+        menu_item("4", "💰 Futures Margin Calculator")
+        menu_item("5", "📈 Futures P&L Calculator")
+        print()
+        menu_item("B", "⬅️  Back to Main Menu")
+
+        choice = input_prompt("Choice: ").upper()
+
+        if choice == "1":
+            clear()
+            section_header("Option Strategies", "📖")
+            strategies = derivatives.list_strategies()
+            print(f"\n  {'#':<4} {'Strategy':<22} {'Risk':<10} {'Level':<14} {'Direction'}")
+            print(f"  {'─'*65}")
+            for i, s in enumerate(strategies, 1):
+                print(f"  {i:<4} {s['name']:<22} {s['risk']:<10} {s['level']:<14} {s['direction']}")
+
+            pick = input_prompt("\n  Enter strategy number for details (or ENTER to go back): ")
+            if pick and pick.isdigit():
+                idx = int(pick) - 1
+                if 0 <= idx < len(strategies):
+                    strat = derivatives.get_strategy_info(strategies[idx]['key'])
+                    if strat:
+                        derivatives.print_strategy_info(strat)
+            press_enter()
+
+        elif choice == "2":
+            clear()
+            section_header("Black-Scholes Option Pricing", "🧮")
+            try:
+                S = float(input_prompt("Underlying price (e.g., Nifty 22000): ") or "22000")
+                K = float(input_prompt("Strike price: ") or "22500")
+                T_days = int(input_prompt("Days to expiry: ") or "30")
+                sigma = float(input_prompt("Implied volatility % (e.g., 15): ") or "15")
+                opt_type = input_prompt("Option type (CALL/PUT): ").upper() or "CALL"
+
+                T = T_days / 365
+                r = 6.5 / 100
+                sig = sigma / 100
+                otype = OptionType.CALL if opt_type == "CALL" else OptionType.PUT
+
+                price = derivatives.black_scholes_price(S, K, T, r, sig, otype)
+                print(f"\n  📊 BLACK-SCHOLES RESULT:")
+                print(f"  Option Type: {opt_type}")
+                print(f"  Underlying: ₹{S:,.2f} | Strike: ₹{K:,.2f}")
+                print(f"  Expiry: {T_days} days | IV: {sigma}%")
+                print(f"  {'─'*35}")
+                print(f"  Fair Value: ₹{price:,.2f} per share")
+                print(f"  Per Lot (25): ₹{price * 25:,.2f}")
+
+                contract = OptionContract(
+                    option_type=otype, strike_price=K, premium=price,
+                    expiry_days=T_days, underlying_price=S,
+                    implied_volatility=sigma)
+                greeks = derivatives.calculate_greeks(contract)
+                derivatives.print_greeks(contract, greeks)
+            except Exception as e:
+                print(f"  ❌ Calculation error: {e}")
+            press_enter()
+
+        elif choice == "3":
+            clear()
+            section_header("Option Greeks Calculator", "📊")
+            try:
+                S = float(input_prompt("Underlying price: ") or "22000")
+                K = float(input_prompt("Strike price: ") or "22500")
+                premium = float(input_prompt("Option premium paid: ") or "150")
+                T_days = int(input_prompt("Days to expiry: ") or "30")
+                sigma = float(input_prompt("Implied volatility %: ") or "15")
+                opt_type = input_prompt("Option type (CALL/PUT): ").upper() or "CALL"
+                otype = OptionType.CALL if opt_type == "CALL" else OptionType.PUT
+
+                contract = OptionContract(
+                    option_type=otype, strike_price=K, premium=premium,
+                    expiry_days=T_days, underlying_price=S,
+                    implied_volatility=sigma)
+                greeks = derivatives.calculate_greeks(contract)
+                derivatives.print_greeks(contract, greeks)
+            except Exception as e:
+                print(f"  ❌ Calculation error: {e}")
+            press_enter()
+
+        elif choice == "4":
+            clear()
+            section_header("Futures Margin Calculator", "💰")
+            try:
+                index = float(input_prompt("Index/stock price (e.g., 22000): ") or "22000")
+                lot = int(input_prompt("Lot size (Nifty=25, BankNifty=15): ") or "25")
+                margin_pct = float(input_prompt("Margin % (default 12): ") or "12")
+
+                result = derivatives.calculate_futures_margin(index, lot, margin_pct)
+                derivatives.print_futures_analysis(result)
+            except Exception as e:
+                print(f"  ❌ Calculation error: {e}")
+            press_enter()
+
+        elif choice == "5":
+            clear()
+            section_header("Futures P&L Calculator", "📈")
+            try:
+                entry = float(input_prompt("Entry price: ") or "22000")
+                exit_p = float(input_prompt("Exit price: ") or "22500")
+                lot = int(input_prompt("Lot size: ") or "25")
+                direction = input_prompt("Direction (LONG/SHORT): ").upper() or "LONG"
+
+                from modules.derivatives_analyzer import FuturesDirection
+                fdir = FuturesDirection.LONG if direction == "LONG" else FuturesDirection.SHORT
+                result = derivatives.calculate_futures_pnl(entry, exit_p, lot, fdir)
+
+                pnl = result['pnl']
+                sign = "+" if pnl >= 0 else ""
+                color = "\033[92m" if pnl >= 0 else "\033[91m"
+                reset = "\033[0m"
+                print(f"\n  📊 FUTURES P&L:")
+                print(f"  Direction: {direction} | Entry: ₹{entry:,.2f} | Exit: ₹{exit_p:,.2f}")
+                print(f"  Contract Value: ₹{result['contract_value']:,.2f}")
+                print(f"  {color}P&L: {sign}₹{pnl:,.2f} ({sign}{result['pnl_pct']:.2f}%){reset}")
+                print(f"  Return on Margin: {color}{sign}{result['return_on_margin']:.2f}%{reset}")
+            except Exception as e:
+                print(f"  ❌ Calculation error: {e}")
+            press_enter()
+
+        elif choice in ["B", ""]:
+            break
+
+
+def menu_portfolio_optimizer(optimizer: 'PortfolioOptimizer', portfolio: 'PaperPortfolio'):
+    while True:
+        clear()
+        section_header("Portfolio Optimizer", "⚡")
+        print("  Advanced analytics: Sharpe, Sortino, VaR, Efficient Frontier\n")
+        menu_item("1", "📊 Portfolio Statistics (Risk-Adjusted Metrics)")
+        menu_item("2", "🎯 Optimal Allocation (Monte Carlo Simulation)")
+        menu_item("3", "⚖️  Risk Contribution Analysis")
+        print()
+        menu_item("B", "⬅️  Back to Main Menu")
+
+        choice = input_prompt("Choice: ").upper()
+
+        if choice == "1":
+            if not portfolio.holdings:
+                print("\n  📭 No holdings. Add stocks first.")
+                press_enter()
+                continue
+
+            loading("Calculating portfolio statistics")
+            try:
+                holdings = {sym: h['avg_price'] * h['quantity']
+                           for sym, h in portfolio.holdings.items()}
+                stats = optimizer.calculate_portfolio_stats(holdings)
+                if stats:
+                    optimizer.print_portfolio_stats(stats)
+                else:
+                    print("  ❌ Could not calculate stats — need price history")
+            except Exception as e:
+                print(f"  ❌ Failed: {e}")
+            press_enter()
+
+        elif choice == "2":
+            symbols_input = input_prompt(
+                "Symbols to optimize (comma-separated, e.g. TCS,INFY,RELIANCE,HDFCBANK): ").upper()
+            symbols = [s.strip() for s in symbols_input.split(",") if s.strip()]
+            if len(symbols) >= 2:
+                loading(f"Running Monte Carlo optimization on {len(symbols)} stocks")
+                try:
+                    result = optimizer.suggest_optimal_allocation(symbols)
+                    if result:
+                        optimizer.print_optimal_allocation(result)
+                    else:
+                        print("  ❌ Optimization failed — need sufficient price data")
+                except Exception as e:
+                    print(f"  ❌ Failed: {e}")
+            else:
+                print("  ⚠️  Need at least 2 symbols")
+            press_enter()
+
+        elif choice == "3":
+            if not portfolio.holdings:
+                print("\n  📭 No holdings. Add stocks first.")
+                press_enter()
+                continue
+
+            loading("Calculating risk contributions")
+            try:
+                holdings = {sym: h['avg_price'] * h['quantity']
+                           for sym, h in portfolio.holdings.items()}
+                contributions = optimizer.risk_contribution(holdings)
+                if contributions:
+                    print(f"\n  📊 RISK CONTRIBUTION BY HOLDING:")
+                    print(f"  {'Symbol':<20} {'Weight':>8} {'Risk Contrib':>14} {'Marginal':>10}")
+                    print(f"  {'─'*55}")
+                    for symbol, data in contributions.items():
+                        print(f"  {symbol:<20} {data['weight']*100:>7.1f}% "
+                              f"{data['risk_contribution']*100:>13.2f}% "
+                              f"{data['marginal_risk']*100:>9.2f}%")
+                else:
+                    print("  ❌ Could not calculate — need price history")
+            except Exception as e:
+                print(f"  ❌ Failed: {e}")
+            press_enter()
+
+        elif choice in ["B", ""]:
+            break
+
+
+# ═══════════════════════════════════════════════════════════════════
 # ENTRY POINT
 # ═══════════════════════════════════════════════════════════════════
 
@@ -996,7 +1536,13 @@ def main():
     strategy = StrategyEngine()
     risk = RiskManager()
 
-    print(f"\n  ✅ Agent initialized!")
+    # Initialize v2.0 modules
+    auto_investor = AutoInvestor(research, ta, fa, risk, portfolio)
+    charts = ChartAnalyzer(ta)
+    derivatives = DerivativesAnalyzer()
+    optimizer = PortfolioOptimizer(research)
+
+    print(f"\n  ✅ Agent initialized! (v{VERSION})")
     print(f"  📁 Portfolio: {CURRENCY_SYMBOL}{portfolio.cash:,.2f} cash available")
 
     # holdings may be of unknown type (Any | dict). Safely compute count.
@@ -1004,16 +1550,19 @@ def main():
         holdings_count = len(portfolio.holdings)  # type: ignore
     except Exception:
         try:
-            # If holdings is a dict-like object
             holdings_count = len(getattr(portfolio, 'holdings', {}) or {})
         except Exception:
             holdings_count = 0
     print(f"  📊 Holdings: {holdings_count} positions")
-    print(f"  📈 Data: NSE/BSE via Yahoo Finance\n")
+    print(f"  📈 Data: NSE/BSE via Yahoo Finance")
+    print(f"  🤖 Auto-Invest Engine: ACTIVE")
+    print(f"  📐 Derivatives Education: LOADED")
+    print(f"  ⚡ Portfolio Optimizer: READY\n")
     time.sleep(1)
 
     # Run main menu
-    main_menu(portfolio, research, ta, fa, strategy, risk)
+    main_menu(portfolio, research, ta, fa, strategy, risk,
+              auto_investor, charts, derivatives, optimizer)
 
 
 if __name__ == "__main__":
